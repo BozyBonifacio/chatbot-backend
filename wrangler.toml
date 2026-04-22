@@ -1,7 +1,10 @@
 name = "bozy-profile-chatbot"
 main = "worker.js"
-compatibility_date = "2026-04-19"
+compatibility_date = "2026-04-22"
 workers_dev = true
 
-[observability]
-enabled = true
+[ai]
+binding = "AI"
+
+[vars]
+AI_MODEL = "@cf/meta/llama-3.1-8b-instruct"

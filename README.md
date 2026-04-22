@@ -1,64 +1,61 @@
-# Profile Chatbot Backend Setup
+# Cloudflare Workers AI backend setup
 
-This folder contains a minimal Cloudflare Worker backend for Bozy Bonifacio's profile chatbot.
-
-## What it does
-- Serves `GET /health` for a quick health check
-- Serves `POST /chat` for chatbot replies
-- Answers common profile questions using low-cost rule-based logic first
-- Optionally falls back to OpenAI for broader recruiter questions
-
-## Cheapest hosting recommendation
-Use Cloudflare Workers on the free tier for the backend and GitHub Pages for the front end.
+This backend uses **Cloudflare Workers AI**, so you do **not** need an OpenAI API key.
 
 ## Files
-- `worker.js` - Worker source code
-- `wrangler.toml` - Worker configuration
+- `worker.js` - Worker code with `/health` and `/chat` endpoints
+- `wrangler.toml` - Cloudflare Worker config with an AI binding
 
-## Prerequisites
-- Cloudflare account
-- Node.js 18+
-- npm
+## Deploy from the Cloudflare dashboard with GitHub
 
-## Deploy steps
-1. Install Wrangler:
-   ```bash
-   npm install -g wrangler
-   ```
-2. Log in to Cloudflare:
-   ```bash
-   wrangler login
-   ```
-3. From this folder, deploy the Worker:
-   ```bash
-   wrangler deploy
-   ```
-4. Optional: add your OpenAI API key as a secret:
-   ```bash
-   wrangler secret put OPENAI_API_KEY
-   ```
-5. Test the health endpoint:
-   ```bash
-   curl https://YOUR-WORKER.YOUR-SUBDOMAIN.workers.dev/health
-   ```
+1. Push the `chatbot-backend` folder to a GitHub repository.
+2. In Cloudflare, go to **Workers & Pages** and create a Worker from your repository.
+3. Keep the **Build command** empty.
+4. Keep the **Deploy command** as:
 
-## Front-end connection
-In `index.html`, set the Worker endpoint near the bottom of the file:
+```bash
+npx wrangler deploy
+```
+
+5. After the Worker is created, open the project settings.
+6. Under **Bindings**, add an **AI** binding named:
+
+```text
+AI
+```
+
+7. Under **Variables**, add this optional variable if you want to change the model:
+
+```text
+AI_MODEL = @cf/meta/llama-3.1-8b-instruct
+```
+
+8. Deploy again if Cloudflare asks for a new deployment.
+
+## Test URLs
+After deployment, test:
+
+- `https://YOUR-WORKER.YOUR-SUBDOMAIN.workers.dev/health`
+- `https://YOUR-WORKER.YOUR-SUBDOMAIN.workers.dev/`
+
+The `/chat` endpoint expects a POST request with JSON like this:
+
+```json
+{ "message": "What certifications does Bozy have?" }
+```
+
+## Connect the frontend
+In `index.html`, set:
 
 ```html
-window.CHATBOT_API_URL = "https://YOUR-WORKER.YOUR-SUBDOMAIN.workers.dev/chat";
+<script>
+  window.CHATBOT_API_URL = "https://YOUR-WORKER.YOUR-SUBDOMAIN.workers.dev/chat";
+</script>
 ```
 
-If you leave that value blank, the site falls back to built-in static answers.
-
-## Test request
-```bash
-curl -X POST https://YOUR-WORKER.YOUR-SUBDOMAIN.workers.dev/chat \
-  -H "Content-Type: application/json" \
-  -d '{"message":"What certifications does Bozy have?"}'
-```
+If that value is blank or the Worker is unavailable, the page still falls back to built-in static answers.
 
 ## Notes
-- Do not put your API key in `index.html`
-- Keep secrets only in Cloudflare Worker secrets
-- The Worker is designed to answer only from Bozy's profile context
+- No OpenAI Platform login is needed.
+- The Worker is instructed to answer only from Bozy's profile context.
+- You can update the `PROFILE_CONTEXT` block in `worker.js` whenever your profile changes.
