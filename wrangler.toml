@@ -1,4 +1,4 @@
-name = "bozy-profile-chatbot"
+name = "chatbot-backend"
 main = "worker.js"
 compatibility_date = "2026-04-22"
 workers_dev = true
