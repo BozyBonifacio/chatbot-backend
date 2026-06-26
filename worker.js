@@ -172,7 +172,7 @@ export default {
           return json({ reply: getFallbackAnswer(question), mode: "fallback" });
         }
 
-        const model = env.AI_MODEL || "@cf/meta/llama-3.1-8b-instruct";
+        const model = env.AI_MODEL || "@cf/meta/llama-3.1-8b-instruct-fast";
         const result = await env.AI.run(model, {
           messages: buildMessages(question),
           max_tokens: 350,
